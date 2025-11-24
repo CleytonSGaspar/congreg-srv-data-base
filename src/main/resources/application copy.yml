@@ -1,0 +1,71 @@
+# INICIO - SERVER PROPERTIES
+# https://docs.spring.io/spring-boot/docs/current/reference/html/application-properties.html#appendix.application-properties.server
+server:
+  max-http-header-size: 40KB
+  port: ${CUSTOM_SERVER_PORT:8080}
+  servlet:
+    contextPath: /cbon-srv-acessar-gateway
+  parallelism: ${SERVER_PARALELISM:200}
+# FIM - SERVER PROPERTIES
+
+logging:
+  config: classpath:logback.xml
+
+api:
+  base: https://qrpix-h.bradesco.com.br/
+  registro: v2/cobv-emv/ 
+  token: oauth/token
+
+client:
+  id: 1b119ed4-258c-43e6-977e-07833e950760
+  secret: f5416bd8-ddba-48a7-b858-fac15f9b5248
+
+  # INICIO - ACTUATOR PROPERTIES
+# https://docs.spring.io/spring-boot/docs/current/reference/html/application-properties.html#appendix.application-properties.actuator
+management:
+  endpoint:
+    # HABILITA APENAS O ENDPOINT ‘/health’
+    health:
+      enabled: true
+
+    #Especifica os itens adicionais à serem monitorados pelo readiness
+    #https://docs.spring.io/spring-boot/docs/current/reference/htmlsingle/#actuator.endpoints.kubernetes-probes.external-state
+      group:
+        readiness:
+          include: "mockDependency, redis, db"
+
+      # HABILITA PARA RETORNAR O CAMPO 'DETAILS' AO REQUISITAR /health
+      # https://docs.spring.io/spring-boot/docs/current/reference/html/actuator.html#actuator.endpoints.health
+      show-details: "ALWAYS"
+
+      # HABILITA PROBES - LIVENESS CHECK e READINESS CHECK
+      # https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
+      probes:
+        enabled: true
+
+  health:
+    # DESABILITA PARA NAO RETORNAR INFORMACOES DO ATRIBUTO 'diskpace' AO REQUISITAR /health
+    # https://docs.spring.io/spring-boot/docs/current/reference/html/actuator.html#actuator.endpoints.health.auto-configured-health-indicators
+    diskspace:
+      enabled: false
+
+    # HABILITA LIVENESS CHECK PARA O KUBERNETES
+    # https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
+    livenessState:
+      enabled: true
+
+    # HABILITA READNESS CHECK PARA O KUBERNETES
+    # https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
+    readinessState:
+      enabled: true
+      
+  endpoints:
+    # DESABILITA TODOS OS ENDPOINTS DO ACTUATOR, TANTO TECNOLOGIA JMX QUANTO WEB (HTTP)
+    enabled-by-default: false
+    web:
+      # ALTERANDO O PATH DO ACTUATOR DE /actuator/<endpoint-actuator> PARA /<endpoint-actuator>
+      base-path: /
+    exposure:
+      # HABILITA APENAS O ENDPOINT '/health'
+      include: health
+# FIM - ACTUATOR PROPERTIES
